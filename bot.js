@@ -108,10 +108,14 @@ async function salvarPedidoNoFirebase(clienteId, nomeCliente, telefoneCliente, e
     }
 }
 
+// Armazena o nome e o endereço dos clientes com base no clienteId
+const clientesNomes = new Map();
+const clientesEnderecos = new Map();
+
 // Função para responder às mensagens do cliente
 async function handleClientMessage(msg) {
     const chat = await msg.getChat();
-    const messageText = msg.body.toLowerCase().trim();
+    const messageText = msg.body.trim();
     const clienteId = msg.from;
 
     console.log(`Mensagem recebida de ${clienteId}: ${messageText}`);
@@ -125,13 +129,13 @@ async function handleClientMessage(msg) {
     }
 
     // Comando para exibir o cardápio
-    if (['menu', 'cardápio'].includes(messageText)) {
+    if (['menu', 'cardápio'].includes(messageText.toLowerCase())) {
         await sendMenu(chat);
         return;
     }
 
     // Comando para ver o resumo do pedido
-    if (messageText === 'resumo') {
+    if (messageText.toLowerCase() === 'resumo') {
         const pedidoAtual = pedidosAtivos.get(clienteId);
         if (pedidoAtual && pedidoAtual.length > 0) {
             await enviarResumoPedido(chat, pedidoAtual);
@@ -150,43 +154,57 @@ async function handleClientMessage(msg) {
         return;
     }
 
-    // Processa resposta de confirmação ou cancelamento
-    switch (messageText) {
-        case 'confirmar':
-            const pedidoConfirmado = pedidosAtivos.get(clienteId);
-            if (pedidoConfirmado && pedidoConfirmado.length > 0) {
-                console.log(`Confirmando pedido para ${clienteId}`);
-                try {
-                    const nomeCliente = "João Silva"; // Substitua por lógica para buscar o nome real
-                    const telefoneCliente = clienteId; // Use o clienteId como número do telefone
-                    const enderecoEntrega = "Rua Exemplo, 123, Bairro, Cidade"; // Substitua com o endereço real do cliente
-                    
-                    // Passando todos os parâmetros corretamente
-                    await salvarPedidoNoFirebase(clienteId, nomeCliente, telefoneCliente, enderecoEntrega, pedidoConfirmado);
-                    pedidosAtivos.delete(clienteId); // Limpa o pedido após a confirmação
-                    await sendWithTyping(chat, '✅ Pedido confirmado! Estamos preparando seu pedido.');
-                    setTimeout(() => sendWithTyping(chat, messages.paymentMethods), 3000);
-                } catch (error) {
-                    console.error('Erro ao confirmar pedido:', error);
-                    await sendWithTyping(chat, 'Houve um erro ao confirmar seu pedido. Por favor, tente novamente.');
-                }
-            } else {
-                await sendWithTyping(chat, 'Seu pedido está vazio. Adicione itens antes de confirmar.');
+    // Solicita o nome do cliente caso ele tente confirmar o pedido sem ter fornecido o nome
+    if (messageText.toLowerCase() === 'confirmar') {
+        const pedidoConfirmado = pedidosAtivos.get(clienteId);
+
+        if (!clientesNomes.has(clienteId)) {
+            await sendWithTyping(chat, 'Por favor, envie seu nome para prosseguir com a confirmação do pedido.');
+            return;
+        }
+
+        if (!clientesEnderecos.has(clienteId)) {
+            await sendWithTyping(chat, 'Por favor, envie o endereço de entrega para finalizar o pedido.');
+            return;
+        }
+
+        if (pedidoConfirmado && pedidoConfirmado.length > 0) {
+            const nomeCliente = clientesNomes.get(clienteId);
+            const telefoneCliente = clienteId;
+            const enderecoEntrega = clientesEnderecos.get(clienteId);
+
+            try {
+                // Passa todas as informações para salvar o pedido
+                await salvarPedidoNoFirebase(clienteId, nomeCliente, telefoneCliente, enderecoEntrega, pedidoConfirmado);
+                pedidosAtivos.delete(clienteId); // Limpa o pedido após a confirmação
+                await sendWithTyping(chat, '✅ Pedido confirmado! Estamos preparando seu pedido.');
+                setTimeout(() => sendWithTyping(chat, messages.paymentMethods), 3000);
+            } catch (error) {
+                console.error('Erro ao confirmar pedido:', error);
+                await sendWithTyping(chat, 'Houve um erro ao confirmar seu pedido. Por favor, tente novamente.');
             }
-            break;
-
-        case 'adicionar':
-            await sendWithTyping(chat, 'Por favor, envie o número do item para adicionar ao pedido.');
-            break;
-
-        case 'cancelar':
-            pedidosAtivos.delete(clienteId); // Cancela o pedido
-            await sendWithTyping(chat, '🚫 Pedido cancelado. Caso deseje fazer outro pedido, envie o número do item.');
-            break;
-
-        default:
-            await sendWithTyping(chat, 'Desculpe, não entendi. Envie o número do item para pedir ou "menu" para ver o cardápio.');
+        } else {
+            await sendWithTyping(chat, 'Seu pedido está vazio. Adicione itens antes de confirmar.');
+        }
+        return;
     }
+
+    // Salva o nome do cliente caso ele o tenha fornecido
+    if (!clientesNomes.has(clienteId) && /^[a-záàâãéèêíïóôõöúçñ ]+$/i.test(messageText)) {
+        clientesNomes.set(clienteId, messageText);
+        await sendWithTyping(chat, `Obrigado, ${messageText}! Agora, por favor, envie o endereço de entrega para continuar.`);
+        return;
+    }
+
+    // Salva o endereço do cliente caso ele o tenha fornecido após o nome
+    if (clientesNomes.has(clienteId) && !clientesEnderecos.has(clienteId)) {
+        clientesEnderecos.set(clienteId, messageText);
+        await sendWithTyping(chat, 'Endereço salvo! Agora você pode confirmar seu pedido enviando "Confirmar".');
+        return;
+    }
+
+    // Processa resposta padrão
+    await sendWithTyping(chat, 'Desculpe, não entendi. Envie o número do item para pedir ou "menu" para ver o cardápio.');
 }
 
 // Inicialização e eventos do cliente
