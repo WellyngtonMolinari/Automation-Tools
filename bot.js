@@ -1,5 +1,18 @@
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const fs = require('fs');
+const admin = require('firebase-admin');
+
+// Inicialize o Firebase com suas credenciais
+const serviceAccount = require('./firebase-adminsdk.json');
+admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount),
+    databaseURL: "https://painel-pedidos-333c2-default-rtdb.firebaseio.com"
+});
+const db = admin.database();
+
+db.ref('teste_conexao').set({ teste: 'conexao' })
+    .then(() => console.log('Teste de conexão com o Firebase bem-sucedido'))
+    .catch(error => console.error('Erro ao testar conexão com o Firebase:', error));
 
 // Carregar mensagens e menu do JSON
 const messages = JSON.parse(fs.readFileSync('messages.json', 'utf-8'));
@@ -56,10 +69,30 @@ async function adicionarItemAoPedido(chat, clienteId, menuItem) {
     await sendWithTyping(chat, `Item *${menuItem.name}* adicionado ao pedido.\nDigite "Resumo" para ver o total ou continue enviando o número do item para adicionar mais.`);
 }
 
-// Função para atualizar a quantidade de um item no pedido na fase de confirmação
-function atualizarQuantidadeItem(pedido, itemId, quantidade) {
-    const item = pedido.find(item => item.id === itemId);
-    if (item) item.quantity = quantidade;
+// Função para salvar o pedido no Firebase
+async function salvarPedidoNoFirebase(clienteId, pedido) {
+    try {
+        // Sanitizar o clienteId para remover caracteres não permitidos
+        const sanitizedClienteId = clienteId.replace(/[.#$\[\]]/g, '_'); // Substitui caracteres não permitidos por "_"
+        
+        // Gerar o ID do pedido com o clienteId sanitizado
+        const pedidoId = `pedido_${sanitizedClienteId}_${Date.now()}`;
+        
+        const ref = db.ref('pedidos').child(pedidoId);
+        const novoPedido = {
+            clienteId: clienteId,
+            status: "Pendente", // Status inicial
+            itens: pedido,
+            total: calcularTotalPedido(pedido)
+        };
+        
+        await ref.set(novoPedido);
+        console.log(`Pedido ${pedidoId} salvo com sucesso`);
+        return pedidoId;
+    } catch (error) {
+        console.error('Erro ao salvar pedido no Firebase:', error.message, error.stack);
+        throw error; // Rethrow para capturar o erro em handleClientMessage
+    }
 }
 
 // Função para responder às mensagens do cliente
@@ -68,6 +101,8 @@ async function handleClientMessage(msg) {
     const messageText = msg.body.toLowerCase().trim();
     const clienteId = msg.from;
 
+    console.log(`Mensagem recebida de ${clienteId}: ${messageText}`);
+    
     // Verifica se é a primeira mensagem do cliente e envia boas-vindas e cardápio
     if (!clientesRecebidos.has(clienteId)) {
         clientesRecebidos.add(clienteId);
@@ -107,9 +142,16 @@ async function handleClientMessage(msg) {
         case 'confirmar':
             const pedidoConfirmado = pedidosAtivos.get(clienteId);
             if (pedidoConfirmado && pedidoConfirmado.length > 0) {
-                pedidosAtivos.delete(clienteId); // Limpa o pedido após a confirmação
-                await sendWithTyping(chat, '✅ Pedido confirmado! Estamos preparando seu pedido.');
-                setTimeout(() => sendWithTyping(chat, messages.paymentMethods), 3000);
+                console.log(`Confirmando pedido para ${clienteId}`);
+                try {
+                    await salvarPedidoNoFirebase(clienteId, pedidoConfirmado);
+                    pedidosAtivos.delete(clienteId); // Limpa o pedido após a confirmação
+                    await sendWithTyping(chat, '✅ Pedido confirmado! Estamos preparando seu pedido.');
+                    setTimeout(() => sendWithTyping(chat, messages.paymentMethods), 3000);
+                } catch (error) {
+                    console.error('Erro ao confirmar pedido:', error);
+                    await sendWithTyping(chat, 'Houve um erro ao confirmar seu pedido. Por favor, tente novamente.');
+                }
             } else {
                 await sendWithTyping(chat, 'Seu pedido está vazio. Adicione itens antes de confirmar.');
             }
@@ -125,23 +167,7 @@ async function handleClientMessage(msg) {
             break;
 
         default:
-            // Verifica se a entrada é para ajustar quantidade na etapa de confirmação
-            if (messageText.startsWith('quantidade')) {
-                const [_, idTexto, qtdTexto] = messageText.split(' ');
-                const id = parseInt(idTexto);
-                const quantidade = parseInt(qtdTexto);
-
-                const pedidoAtual = pedidosAtivos.get(clienteId);
-                if (pedidoAtual && !isNaN(id) && !isNaN(quantidade) && quantidade > 0) {
-                    atualizarQuantidadeItem(pedidoAtual, id, quantidade);
-                    await sendWithTyping(chat, `Quantidade do item ${id} atualizada para ${quantidade}. Digite "Resumo" para ver o total atualizado ou "Confirmar" para finalizar.`);
-                } else {
-                    await sendWithTyping(chat, 'Formato inválido. Para ajustar a quantidade, use "Quantidade [ID] [Quantidade]", por exemplo, "Quantidade 1 2".');
-                }
-            } else {
-                // Mensagem padrão para entrada não reconhecida
-                await sendWithTyping(chat, 'Desculpe, não entendi. Envie o número do item para pedir ou "menu" para ver o cardápio.');
-            }
+            await sendWithTyping(chat, 'Desculpe, não entendi. Envie o número do item para pedir ou "menu" para ver o cardápio.');
     }
 }
 
