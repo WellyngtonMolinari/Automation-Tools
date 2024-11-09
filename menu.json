@@ -1,9 +1,34 @@
 {
     "menu": [
-        { "id": 1, "name": "Burger Clássico", "price": 25.90, "description": "Pão macio, hambúrguer de carne, alface, tomate, queijo e molho especial." },
-        { "id": 2, "name": "Cheddar Bacon", "price": 29.90, "description": "Hambúrguer suculento com cheddar cremoso, bacon crocante e molho barbecue." },
-        { "id": 3, "name": "Smash Burger Duplo", "price": 32.90, "description": "Dois hambúrgueres smash, queijo prato, picles, cebola roxa e molho da casa." },
-        { "id": 4, "name": "Chicken Burger", "price": 27.90, "description": "Frango empanado crocante, alface, tomate, maionese temperada." },
-        { "id": 5, "name": "Vegetariano Grão Poderoso", "price": 28.90, "description": "Hambúrguer de grão-de-bico, alface, tomate, queijo vegano e molho de ervas." }
+        { 
+            "id": 1, 
+            "name": "🍔 Burger Clássico", 
+            "price": 25.90, 
+            "description": "🥯 Pão macio, 🍖 hambúrguer de carne, 🥬 alface, 🍅 tomate, 🧀 queijo e 🍶 molho especial." 
+        },
+        { 
+            "id": 2, 
+            "name": "🧀🍖 Cheddar Bacon", 
+            "price": 29.90, 
+            "description": "🍖 Hambúrguer suculento com 🧀 cheddar cremoso, 🥓 bacon crocante e 🍯 molho barbecue." 
+        },
+        { 
+            "id": 3, 
+            "name": "🍔🍔 Smash Burger Duplo", 
+            "price": 32.90, 
+            "description": "Dois hambúrgueres smash, 🧀 queijo prato, 🥒 picles, 🧅 cebola roxa e 🍶 molho da casa." 
+        },
+        { 
+            "id": 4, 
+            "name": "🍗 Chicken Burger", 
+            "price": 27.90, 
+            "description": "🍗 Frango empanado crocante, 🥬 alface, 🍅 tomate e 🍶 maionese temperada." 
+        },
+        { 
+            "id": 5, 
+            "name": "🌱 Vegetariano Grão Poderoso", 
+            "price": 28.90, 
+            "description": "🍔 Hambúrguer de grão-de-bico, 🥬 alface, 🍅 tomate, 🧀 queijo vegano e 🌿 molho de ervas." 
+        }
     ]
 }
