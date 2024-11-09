@@ -47,6 +47,7 @@ async function sendMenu(chat) {
 
 // Função para calcular o total do pedido atual do cliente
 function calcularTotalPedido(pedido) {
+    if (!pedido || pedido.length === 0) return 0;
     return pedido.reduce((total, item) => total + (item.price * item.quantity), 0).toFixed(2);
 }
 
@@ -69,18 +70,30 @@ async function adicionarItemAoPedido(chat, clienteId, menuItem) {
     await sendWithTyping(chat, `Item *${menuItem.name}* adicionado ao pedido.\nDigite "Resumo" para ver o total ou continue enviando o número do item para adicionar mais.`);
 }
 
+// Função para gerar um ID de pedido exclusivo
+async function gerarIdPedido() {
+    const contadorRef = db.ref('contadorPedidos');
+    const snapshot = await contadorRef.once('value');
+    const contador = snapshot.val() || 0;
+    await contadorRef.set(contador + 1);
+    return `pedido_${String(contador + 1).padStart(4, '0')}`; // formata com 4 dígitos
+}
+
 // Função para salvar o pedido no Firebase
-async function salvarPedidoNoFirebase(clienteId, pedido) {
+async function salvarPedidoNoFirebase(clienteId, nomeCliente, telefoneCliente, enderecoEntrega, pedido) {
     try {
         // Sanitizar o clienteId para remover caracteres não permitidos
         const sanitizedClienteId = clienteId.replace(/[.#$\[\]]/g, '_'); // Substitui caracteres não permitidos por "_"
         
         // Gerar o ID do pedido com o clienteId sanitizado
-        const pedidoId = `pedido_${sanitizedClienteId}_${Date.now()}`;
+        const pedidoId = await gerarIdPedido();
         
         const ref = db.ref('pedidos').child(pedidoId);
         const novoPedido = {
-            clienteId: clienteId,
+            clienteId: `${nomeCliente}, ${telefoneCliente}`,
+            nomeCliente: nomeCliente,
+            telefoneCliente: telefoneCliente,
+            enderecoEntrega: enderecoEntrega,
             status: "Pendente", // Status inicial
             itens: pedido,
             total: calcularTotalPedido(pedido)
@@ -144,7 +157,12 @@ async function handleClientMessage(msg) {
             if (pedidoConfirmado && pedidoConfirmado.length > 0) {
                 console.log(`Confirmando pedido para ${clienteId}`);
                 try {
-                    await salvarPedidoNoFirebase(clienteId, pedidoConfirmado);
+                    const nomeCliente = "João Silva"; // Substitua por lógica para buscar o nome real
+                    const telefoneCliente = clienteId; // Use o clienteId como número do telefone
+                    const enderecoEntrega = "Rua Exemplo, 123, Bairro, Cidade"; // Substitua com o endereço real do cliente
+                    
+                    // Passando todos os parâmetros corretamente
+                    await salvarPedidoNoFirebase(clienteId, nomeCliente, telefoneCliente, enderecoEntrega, pedidoConfirmado);
                     pedidosAtivos.delete(clienteId); // Limpa o pedido após a confirmação
                     await sendWithTyping(chat, '✅ Pedido confirmado! Estamos preparando seu pedido.');
                     setTimeout(() => sendWithTyping(chat, messages.paymentMethods), 3000);
