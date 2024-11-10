@@ -82,6 +82,9 @@ async function gerarIdPedido() {
 // Função para salvar o pedido no Firebase
 async function salvarPedidoNoFirebase(clienteId, nomeCliente, telefoneCliente, enderecoEntrega, pedido) {
     try {
+        // Remover o sufixo "@c.us" do telefone do cliente antes de salvar
+        const telefoneFormatado = telefoneCliente.replace('@c.us', '');
+        
         // Sanitizar o clienteId para remover caracteres não permitidos
         const sanitizedClienteId = clienteId.replace(/[.#$\[\]]/g, '_'); // Substitui caracteres não permitidos por "_"
         
@@ -90,9 +93,9 @@ async function salvarPedidoNoFirebase(clienteId, nomeCliente, telefoneCliente, e
         
         const ref = db.ref('pedidos').child(pedidoId);
         const novoPedido = {
-            clienteId: `${nomeCliente}, ${telefoneCliente}`,
+            clienteId: `${nomeCliente}, ${telefoneFormatado}`,
             nomeCliente: nomeCliente,
-            telefoneCliente: telefoneCliente,
+            telefoneCliente: telefoneFormatado,
             enderecoEntrega: enderecoEntrega,
             status: "Pendente", // Status inicial
             itens: pedido,
