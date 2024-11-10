@@ -84,13 +84,24 @@ async function salvarPedidoNoFirebase(clienteId, nomeCliente, telefoneCliente, e
     try {
         // Remover o sufixo "@c.us" do telefone do cliente antes de salvar
         const telefoneFormatado = telefoneCliente.replace('@c.us', '');
-        
+
         // Sanitizar o clienteId para remover caracteres não permitidos
         const sanitizedClienteId = clienteId.replace(/[.#$\[\]]/g, '_'); // Substitui caracteres não permitidos por "_"
         
         // Gerar o ID do pedido com o clienteId sanitizado
         const pedidoId = await gerarIdPedido();
         
+        // Obter data e hora atuais formatadas
+        const data = new Date();
+        const dia = String(data.getDate()).padStart(2, '0');
+        const mes = String(data.getMonth() + 1).padStart(2, '0'); // Janeiro é 0!
+        const ano = data.getFullYear();
+        const horas = String(data.getHours()).padStart(2, '0');
+        const minutos = String(data.getMinutes()).padStart(2, '0');
+
+        // Formato desejado: "d/m/a às hh:mmh"
+        const dataPedido = `${dia}/${mes}/${ano} às ${horas}:${minutos}h`;
+
         const ref = db.ref('pedidos').child(pedidoId);
         const novoPedido = {
             clienteId: `${nomeCliente}, ${telefoneFormatado}`,
@@ -99,7 +110,8 @@ async function salvarPedidoNoFirebase(clienteId, nomeCliente, telefoneCliente, e
             enderecoEntrega: enderecoEntrega,
             status: "Pendente", // Status inicial
             itens: pedido,
-            total: calcularTotalPedido(pedido)
+            total: calcularTotalPedido(pedido),
+            dataPedido: dataPedido // Adiciona a data/hora do pedido
         };
         
         await ref.set(novoPedido);
