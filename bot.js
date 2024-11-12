@@ -18,6 +18,15 @@ db.ref('teste_conexao').set({ teste: 'conexao' })
 const messages = JSON.parse(fs.readFileSync('messages.json', 'utf-8'));
 const menu = JSON.parse(fs.readFileSync('menu.json', 'utf-8')).menu;
 
+// Configurar o servidor e definir a rota
+const express = require('express');
+const cors = require('cors');
+const app = express();
+const PORT = 3000;
+
+app.use(cors()); // Ativa CORS para todas as rotas
+app.use(express.json());
+
 // Armazena a lista de clientes que já receberam a mensagem de boas-vindas
 const clientesRecebidos = new Set();
 const pedidosAtivos = new Map();
@@ -82,25 +91,17 @@ async function gerarIdPedido() {
 // Função para salvar o pedido no Firebase
 async function salvarPedidoNoFirebase(clienteId, nomeCliente, telefoneCliente, enderecoEntrega, pedido) {
     try {
-        // Remover o sufixo "@c.us" do telefone do cliente antes de salvar
+        // Remover o sufixo "@c.us" e formatar o telefone do cliente antes de salvar
         const telefoneFormatado = telefoneCliente.replace('@c.us', '');
 
-        // Sanitizar o clienteId para remover caracteres não permitidos
-        const sanitizedClienteId = clienteId.replace(/[.#$\[\]]/g, '_'); // Substitui caracteres não permitidos por "_"
-        
-        // Gerar o ID do pedido com o clienteId sanitizado
-        const pedidoId = await gerarIdPedido();
-        
-        // Obter data e hora atuais formatadas
-        const data = new Date();
-        const dia = String(data.getDate()).padStart(2, '0');
-        const mes = String(data.getMonth() + 1).padStart(2, '0'); // Janeiro é 0!
-        const ano = data.getFullYear();
-        const horas = String(data.getHours()).padStart(2, '0');
-        const minutos = String(data.getMinutes()).padStart(2, '0');
+        console.log("Telefone formatado no salvarPedidoNoFirebase:", telefoneFormatado); // Log do número formatado
 
-        // Formato desejado: "d/m/a às hh:mmh"
-        const dataPedido = `${dia}/${mes}/${ano} às ${horas}:${minutos}h`;
+        // Sanitizar o clienteId para remover caracteres não permitidos
+        const sanitizedClienteId = clienteId.replace(/[.#$\[\]]/g, '_');
+        const pedidoId = await gerarIdPedido();
+
+        const data = new Date();
+        const dataPedido = `${String(data.getDate()).padStart(2, '0')}/${String(data.getMonth() + 1).padStart(2, '0')}/${data.getFullYear()} às ${String(data.getHours()).padStart(2, '0')}:${String(data.getMinutes()).padStart(2, '0')}h`;
 
         const ref = db.ref('pedidos').child(pedidoId);
         const novoPedido = {
@@ -108,20 +109,81 @@ async function salvarPedidoNoFirebase(clienteId, nomeCliente, telefoneCliente, e
             nomeCliente: nomeCliente,
             telefoneCliente: telefoneFormatado,
             enderecoEntrega: enderecoEntrega,
-            status: "Pendente", // Status inicial
+            status: "Pendente",
             itens: pedido,
             total: calcularTotalPedido(pedido),
-            dataPedido: dataPedido // Adiciona a data/hora do pedido
+            dataPedido: dataPedido
         };
-        
+
         await ref.set(novoPedido);
         console.log(`Pedido ${pedidoId} salvo com sucesso`);
-        return pedidoId;
+        return { pedidoId, telefoneFormatado }; // Retorna o telefone já formatado
     } catch (error) {
         console.error('Erro ao salvar pedido no Firebase:', error.message, error.stack);
-        throw error; // Rethrow para capturar o erro em handleClientMessage
+        throw error;
     }
 }
+
+// Função para garantir o formato correto do número (exemplo: "553599326839")
+function formatarNumero(telefone) {
+    if (!telefone || typeof telefone !== 'string') {
+        throw new Error('Número de telefone inválido');
+    }
+
+    // Remove caracteres não numéricos
+    const numeroFormatado = telefone.replace(/\D/g, '');
+
+    // Verifica se o número possui 12 ou 13 dígitos
+    if (numeroFormatado.length < 12 || numeroFormatado.length > 13) {
+        throw new Error('Número de telefone com formato inadequado');
+    }
+
+    return numeroFormatado;
+}
+
+// Função para enviar a mensagem no WhatsApp, usando o número formatado
+async function notificarClienteWhatsApp(telefoneFormatado, mensagem) {
+    try {
+        console.log("Telefone do cliente recebido para envio:", telefoneFormatado); // Log do número formatado
+        await client.sendMessage(telefoneFormatado + '@c.us', mensagem);
+        console.log(`Notificação enviada para ${telefoneFormatado}: ${mensagem}`);
+    } catch (error) {
+        console.error('Erro ao enviar mensagem pelo WhatsApp:', error);
+        throw new Error('Erro ao enviar mensagem');
+    }
+}
+
+// Rota para atualizar o status do pedido e notificar o cliente
+app.post('/update-status', async (req, res) => {
+    const { orderId, status, telefoneCliente } = req.body;
+
+    if (!telefoneCliente) {
+        console.error('Telefone do cliente não fornecido na requisição');
+        return res.status(400).json({ success: false, error: 'Telefone do cliente é obrigatório' });
+    }
+    
+    console.log("Telefone recebido na rota /update-status:", telefoneCliente);
+
+    // Define a mensagem com base no status
+    let mensagem;
+    if (status === 'Preparando') {
+        mensagem = `Seu pedido #${orderId} está sendo preparado!`;
+    } else if (status === 'Concluído') {
+        mensagem = `Seu pedido #${orderId} está pronto para entrega!`;
+    } else if (status === 'Saiu para a Entrega') {
+        mensagem = `Seu pedido #${orderId} saiu para entrega!`;
+    }
+
+    try {
+        if (mensagem) {
+            await notificarClienteWhatsApp(telefoneCliente, mensagem);
+        }
+        res.status(200).json({ success: true, message: 'Status atualizado e notificação enviada' });
+    } catch (error) {
+        console.error('Erro ao enviar notificação:', error);
+        res.status(500).json({ success: false, error: 'Erro ao enviar notificação' });
+    }
+});
 
 // Armazena o nome e o endereço dos clientes com base no clienteId
 const clientesNomes = new Map();
@@ -221,6 +283,10 @@ async function handleClientMessage(msg) {
     // Processa resposta padrão
     await sendWithTyping(chat, 'Desculpe, não entendi. Envie o número do item para pedir ou "menu" para ver o cardápio.');
 }
+
+app.listen(PORT, () => {
+    console.log(`Servidor de notificações do bot rodando na porta ${PORT}`);
+});
 
 // Inicialização e eventos do cliente
 client.on('ready', () => console.log('Bot is ready'));
