@@ -1,34 +1,60 @@
 {
     "menu": [
-        { 
-            "id": 1, 
-            "name": "🍔 Burger Clássico", 
-            "price": 25.90, 
-            "description": "Pão macio, hambúrguer de carne, alface, tomate, queijo e molho especial." 
+        {
+            "id": 1,
+            "name": "🍔 Burger Clássico",
+            "price": 25.90,
+            "description": "Pão macio, hambúrguer de carne, alface, tomate, queijo e molho especial."
         },
-        { 
-            "id": 2, 
-            "name": "🧀🥓 Cheddar Bacon", 
-            "price": 29.90, 
-            "description": "Hambúrguer suculento com cheddar cremoso, bacon crocante e molho barbecue." 
+        {
+            "id": 2,
+            "name": "🧀🥓 Cheddar Bacon",
+            "price": 29.90,
+            "description": "Hambúrguer suculento com cheddar cremoso, bacon crocante e molho barbecue."
         },
-        { 
-            "id": 3, 
-            "name": "🍔🍔 Smash Burger Duplo", 
-            "price": 32.90, 
-            "description": "Dois hambúrgueres smash, queijo prato, picles, cebola roxa e molho da casa." 
+        {
+            "id": 3,
+            "name": "🍔🍔 Smash Burger Duplo",
+            "price": 32.90,
+            "description": "Dois hambúrgueres smash, queijo prato, picles, cebola roxa e molho da casa."
         },
-        { 
-            "id": 4, 
+        {
+            "id": 4,
             "name": "🐔 Chicken Burger",
-            "price": 27.90, 
-            "description": "Frango empanado crocante, alface, tomate e maionese temperada." 
+            "price": 27.90,
+            "description": "Frango empanado crocante, alface, tomate e maionese temperada."
         },
-        { 
-            "id": 5, 
-            "name": "🥦 Vegetariano Grão Poderoso", 
-            "price": 28.90, 
-            "description": " Hambúrguer de grão-de-bico, alface, tomate, queijo vegano e molho de ervas." 
+        {
+            "id": 5,
+            "name": "🥦 Vegetariano Grão Poderoso",
+            "price": 28.90,
+            "description": "Hambúrguer de grão-de-bico, alface, tomate, queijo vegano e molho de ervas."
+        }
+    ],
+    "bebidas": [
+        {
+            "id": 101,
+            "name": "🥤 Refrigerante",
+            "price": 6.00,
+            "description": "Lata de refrigerante gelado (Coca-Cola, Pepsi, Guaraná)."
+        },
+        {
+            "id": 102,
+            "name": "🧃 Suco Natural",
+            "price": 8.50,
+            "description": "Suco natural de laranja ou limão."
+        },
+        {
+            "id": 103,
+            "name": "🍺 Cerveja",
+            "price": 15.00,
+            "description": "Cerveja local."
+        },
+        {
+            "id": 104,
+            "name": "☕ Café",
+            "price": 4.00,
+            "description": "Café espresso."
         }
     ]
 }
