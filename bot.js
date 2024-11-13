@@ -81,7 +81,7 @@ async function gerarIdPedido() {
 }
 
 // Função para salvar o pedido no Firebase
-async function salvarPedidoNoFirebase(clienteId, nomeCliente, telefoneCliente, enderecoEntrega, pedido) {
+async function salvarPedidoNoFirebase(clienteId, nomeCliente, telefoneCliente, enderecoEntrega, pedido, metodoPagamento, precisaTroco) {
     const telefoneFormatado = telefoneCliente.replace('@c.us', '');
     const pedidoId = await gerarIdPedido();
     const dataPedido = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
@@ -94,7 +94,9 @@ async function salvarPedidoNoFirebase(clienteId, nomeCliente, telefoneCliente, e
         status: "Pendente",
         itens: pedido,
         total: calcularTotalPedido(pedido),
-        dataPedido
+        dataPedido,
+        metodoPagamento,
+        precisaTroco
     };
 
     await db.ref('pedidos').child(pedidoId).set(novoPedido);
@@ -128,7 +130,16 @@ app.post('/update-status', async (req, res) => {
     }
 });
 
-// Responder às mensagens do cliente
+// Define mapas para armazenar método de pagamento, necessidade de troco e estados dos clientes
+const clientesMetodosPagamento = new Map();
+const clientesTroco = new Map();
+const clientesEstado = new Map(); // novo: estado para controlar o fluxo de diálogo
+
+// Função para normalizar texto (remover acentos e converter para minúsculas)
+function normalizarTexto(texto) {
+    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 async function handleClientMessage(msg) {
     const chat = await msg.getChat();
     const messageText = msg.body.trim();
@@ -141,18 +152,21 @@ async function handleClientMessage(msg) {
         return;
     }
 
-    if (['menu', 'cardápio'].includes(messageText.toLowerCase())) return sendMenu(chat);
+    if (['menu', 'cardápio'].includes(normalizarTexto(messageText))) return sendMenu(chat);
 
-    if (messageText.toLowerCase() === 'resumo') {
+    if (normalizarTexto(messageText) === 'resumo') {
         const pedidoAtual = pedidosAtivos.get(clienteId);
         return pedidoAtual?.length > 0 ? enviarResumoPedido(chat, pedidoAtual) : sendWithTyping(chat, 'Seu pedido está vazio.');
     }
 
     const itemId = parseInt(messageText);
     const menuItem = menu.find(item => item.id === itemId);
-    if (menuItem) return adicionarItemAoPedido(chat, clienteId, menuItem);
 
-    if (messageText.toLowerCase() === 'confirmar') {
+    if (!clientesEstado.has(clienteId) && menuItem) {
+        return adicionarItemAoPedido(chat, clienteId, menuItem);
+    }
+
+    if (normalizarTexto(messageText) === 'confirmar') {
         const pedidoConfirmado = pedidosAtivos.get(clienteId);
         const nomeCliente = clientesNomes.get(clienteId);
         const enderecoEntrega = clientesEnderecos.get(clienteId);
@@ -161,14 +175,57 @@ async function handleClientMessage(msg) {
         if (!nomeCliente) return sendWithTyping(chat, 'Envie seu nome para confirmar o pedido.');
         if (!enderecoEntrega) return sendWithTyping(chat, 'Envie o endereço de entrega para finalizar o pedido.');
 
-        try {
-            await salvarPedidoNoFirebase(clienteId, nomeCliente, clienteId, enderecoEntrega, pedidoConfirmado);
-            pedidosAtivos.delete(clienteId);
-            await sendWithTyping(chat, '✅ Pedido confirmado!');
-            setTimeout(() => sendWithTyping(chat, messages.paymentMethods), 3000);
-        } catch (error) {
-            await sendWithTyping(chat, 'Erro ao confirmar seu pedido.');
+        await sendWithTyping(chat, 'Por favor, digite sua forma de pagamento:\n1. Pix\n2. Cartão (débito/crédito)\n3. Dinheiro (caso precisar troco enviar troco para quantos reais)');
+        clientesEstado.set(clienteId, 'aguardando_pagamento');
+        return;
+    }
+
+    // Processa a resposta para o método de pagamento
+    if (clientesEstado.get(clienteId) === 'aguardando_pagamento') {
+        let metodoPagamento;
+        
+        if (messageText === '1') {
+            metodoPagamento = 'Pix';
+        } else if (messageText === '2') {
+            metodoPagamento = 'Cartão (débito/crédito)';
+        } else if (messageText === '3') {
+            metodoPagamento = 'Dinheiro';
+        } else {
+            await sendWithTyping(chat, 'Opção inválida. Por favor, digite 1 para Pix, 2 para Cartão ou 3 para Dinheiro.');
+            return;
         }
+
+        clientesMetodosPagamento.set(clienteId, metodoPagamento);
+
+        // Pergunta sobre troco caso pagamento seja em dinheiro
+        if (metodoPagamento === 'Dinheiro') {
+            await sendWithTyping(chat, 'Você precisa de troco? Responda com "Sim" ou "Não" e, caso precise, informe o valor necessário para o troco.');
+            clientesEstado.set(clienteId, 'aguardando_troco');
+        } else {
+            clientesEstado.delete(clienteId);
+            await confirmarPedido(chat, clienteId);
+        }
+        return;
+    }
+
+    // Processa a resposta sobre a necessidade de troco
+    if (clientesEstado.get(clienteId) === 'aguardando_troco') {
+        const resposta = normalizarTexto(messageText);
+        const valorTroco = parseFloat(resposta.replace(/[^0-9,.]/g, '').replace(',', '.'));
+
+        // Verifica se a resposta é "não", "sim" ou um valor numérico para o troco
+        if (resposta.includes('nao')) {
+            clientesTroco.set(clienteId, 'Não precisa de troco');
+        } else if (resposta.includes('sim') || !isNaN(valorTroco)) {
+            const valorFinalTroco = isNaN(valorTroco) ? 'Sim' : `Troco para R$ ${valorTroco.toFixed(2)}`;
+            clientesTroco.set(clienteId, valorFinalTroco);
+        } else {
+            await sendWithTyping(chat, 'Por favor, informe "Sim", "Não" ou o valor desejado para o troco.');
+            return;
+        }
+
+        clientesEstado.delete(clienteId);
+        await confirmarPedido(chat, clienteId);
         return;
     }
 
@@ -185,6 +242,27 @@ async function handleClientMessage(msg) {
     }
 
     await sendWithTyping(chat, 'Comando não reconhecido. Envie "menu" para ver as opções.');
+}
+
+
+
+// Função auxiliar para confirmar o pedido
+async function confirmarPedido(chat, clienteId) {
+    const pedidoConfirmado = pedidosAtivos.get(clienteId);
+    const nomeCliente = clientesNomes.get(clienteId);
+    const enderecoEntrega = clientesEnderecos.get(clienteId);
+    const metodoPagamento = clientesMetodosPagamento.get(clienteId);
+    const precisaTroco = clientesTroco.get(clienteId) || "Não";
+
+    try {
+        await salvarPedidoNoFirebase(clienteId, nomeCliente, clienteId, enderecoEntrega, pedidoConfirmado, metodoPagamento, precisaTroco);
+        pedidosAtivos.delete(clienteId);
+        clientesMetodosPagamento.delete(clienteId);
+        clientesTroco.delete(clienteId);
+        await sendWithTyping(chat, '✅ Pedido confirmado! Estamos preparando seu pedido.');
+    } catch (error) {
+        await sendWithTyping(chat, 'Erro ao confirmar seu pedido.');
+    }
 }
 
 app.listen(PORT, () => console.log(`Servidor rodando na porta ${PORT}`));

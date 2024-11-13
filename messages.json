@@ -3,5 +3,5 @@
     "orderPrompt": "📋 Vamos começar! Aqui está o nosso cardápio para você escolher! Digite o número do item que deseja pedir ou adicione à sua escolha os adicionais de acompanhamento e bebidas. 📜🍟",
     "deliveryFee": "🚗 Taxa de Entrega: Nossa taxa de entrega é fixa para sua região e será adicionada ao total do pedido. 🏡💸",
     "deliveryTime": "⏰ Tempo de Entrega: Após o preparo, notificaremos quando seu pedido estiver a caminho! Trabalhamos para ser o mais rápido possível. 🕐",
-    "paymentMethods": "💳 Formas de Pagamento: Aceitamos dinheiro, Pix e cartões (débito e crédito). Por favor, me avise se precisar de troco ou se deseja que levemos a maquininha de cartão! 💵📲"
+    "paymentMethods": "Por favor, escolha sua forma de pagamento:\n\n 1️⃣💸 Pix\n\n 2️⃣ 💳 Cartão (débito/crédito)\n\n 3️⃣💸 Dinheiro (informe se precisa de troco) 📲"
 }
