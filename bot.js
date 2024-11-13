@@ -14,7 +14,7 @@ const db = admin.database();
 
 // Carregar mensagens e menu do JSON
 const messages = JSON.parse(fs.readFileSync('messages.json', 'utf-8'));
-const { menu, bebidas } = JSON.parse(fs.readFileSync('menu.json', 'utf-8'));
+const menu = JSON.parse(fs.readFileSync('menu.json', 'utf-8')).menu;
 
 const app = express();
 const PORT = 3000;
@@ -47,15 +47,6 @@ async function sendMenu(chat) {
         menuMessage += `*${item.id}️⃣ ${item.name}* - R$ ${item.price.toFixed(2)}\n${item.description}\n\n`;
     });
     await sendWithTyping(chat, menuMessage);
-}
-
-// Função para enviar o menu de bebidas ao cliente
-async function sendBebidasMenu(chat) {
-    let bebidasText = "🍹 *Menu de Bebidas* 🍹\n\n";
-    bebidas.forEach(bebida => {
-        bebidasText += `*${bebida.id}.* ${bebida.name} - R$ ${bebida.price.toFixed(2)}\n_${bebida.description}_\n\n`;
-    });
-    await sendWithTyping(chat, bebidasText);
 }
 
 // Função para calcular o total do pedido atual do cliente
@@ -161,12 +152,8 @@ async function handleClientMessage(msg) {
         return;
     }
 
-    // Exibe menu de bebidas caso solicitado
-    if (messageText.toLowerCase() === 'bebidas') return sendBebidasMenu(chat);
-
     // Responde ao pedido de menu ou resumo do pedido
     if (['menu', 'cardápio'].includes(normalizarTexto(messageText))) return sendMenu(chat);
-
     if (normalizarTexto(messageText) === 'resumo') {
         const pedidoAtual = pedidosAtivos.get(clienteId);
         return pedidoAtual?.length > 0 ? enviarResumoPedido(chat, pedidoAtual) : sendWithTyping(chat, 'Seu pedido está vazio.');
@@ -175,25 +162,22 @@ async function handleClientMessage(msg) {
     const itemId = parseInt(messageText);
     const menuItem = menu.find(item => item.id === itemId);
 
-    // Adiciona item ao pedido e pergunta sobre bebidas
-    if (!clientesEstado.has(clienteId) && menuItem) {
-        await adicionarItemAoPedido(chat, clienteId, menuItem);
-        await sendWithTyping(chat, 'Deseja adicionar alguma bebida ao seu pedido? Envie "bebidas" para conferir nossas opções.');
-        return;
-    }
+    // Adiciona item ao pedido caso não esteja em outro estado
+    if (!clientesEstado.has(clienteId) && menuItem) return adicionarItemAoPedido(chat, clienteId, menuItem);
 
-    // Confirmação do pedido e coleta de informações do cliente
+    // Inicia confirmação do pedido e solicita informações do cliente
     if (normalizarTexto(messageText) === 'confirmar') {
         if (!pedidosAtivos.get(clienteId)?.length) return sendWithTyping(chat, 'Seu pedido está vazio.');
         if (!clientesNomes.has(clienteId)) return sendWithTyping(chat, 'Envie seu nome para confirmar o pedido.');
         if (!clientesEnderecos.has(clienteId)) return sendWithTyping(chat, 'Envie o endereço de entrega.');
 
+        // Solicita o método de pagamento
         await sendWithTyping(chat, 'Forma de pagamento:\n1. Pix\n2. Cartão\n3. Dinheiro');
         clientesEstado.set(clienteId, 'aguardando_pagamento');
         return;
     }
 
-    // Processa o método de pagamento
+    // Verifica e processa a resposta para o método de pagamento
     if (clientesEstado.get(clienteId) === 'aguardando_pagamento') {
         const pagamentoOpcoes = { '1': 'Pix', '2': 'Cartão', '3': 'Dinheiro' };
         const metodoPagamento = pagamentoOpcoes[messageText];
@@ -204,7 +188,7 @@ async function handleClientMessage(msg) {
 
         clientesMetodosPagamento.set(clienteId, metodoPagamento);
         if (metodoPagamento === 'Dinheiro') {
-            await sendWithTyping(chat, 'Precisa de troco? Responda com "Sim" ou "Não" e, se sim, informe o valor.');
+            await sendWithTyping(chat, 'Precisa de troco? Informe o quanto precisar');
             clientesEstado.set(clienteId, 'aguardando_troco');
         } else {
             clientesEstado.delete(clienteId);
@@ -213,7 +197,7 @@ async function handleClientMessage(msg) {
         return;
     }
 
-    // Processa a resposta sobre troco
+    // Processa a resposta sobre troco, se necessário
     if (clientesEstado.get(clienteId) === 'aguardando_troco') {
         const resposta = normalizarTexto(messageText);
         if (resposta.includes('nao')) {
@@ -230,7 +214,7 @@ async function handleClientMessage(msg) {
         return;
     }
 
-    // Salva o nome e endereço do cliente
+    // Salva o nome e endereço do cliente, se solicitado
     if (!clientesNomes.has(clienteId) && /^[a-záàâãéèêíïóôõöúçñ ]+$/i.test(messageText)) {
         clientesNomes.set(clienteId, messageText);
         await sendWithTyping(chat, `Obrigado, ${messageText}! Envie o endereço de entrega.`);
@@ -245,7 +229,6 @@ async function handleClientMessage(msg) {
 
     await sendWithTyping(chat, 'Comando não reconhecido. Envie "menu" para ver as opções.');
 }
-
 
 
 
