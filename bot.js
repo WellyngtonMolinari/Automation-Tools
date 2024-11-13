@@ -152,8 +152,8 @@ async function handleClientMessage(msg) {
         return;
     }
 
+    // Responde ao pedido de menu ou resumo do pedido
     if (['menu', 'cardápio'].includes(normalizarTexto(messageText))) return sendMenu(chat);
-
     if (normalizarTexto(messageText) === 'resumo') {
         const pedidoAtual = pedidosAtivos.get(clienteId);
         return pedidoAtual?.length > 0 ? enviarResumoPedido(chat, pedidoAtual) : sendWithTyping(chat, 'Seu pedido está vazio.');
@@ -162,44 +162,33 @@ async function handleClientMessage(msg) {
     const itemId = parseInt(messageText);
     const menuItem = menu.find(item => item.id === itemId);
 
-    if (!clientesEstado.has(clienteId) && menuItem) {
-        return adicionarItemAoPedido(chat, clienteId, menuItem);
-    }
+    // Adiciona item ao pedido caso não esteja em outro estado
+    if (!clientesEstado.has(clienteId) && menuItem) return adicionarItemAoPedido(chat, clienteId, menuItem);
 
+    // Inicia confirmação do pedido e solicita informações do cliente
     if (normalizarTexto(messageText) === 'confirmar') {
-        const pedidoConfirmado = pedidosAtivos.get(clienteId);
-        const nomeCliente = clientesNomes.get(clienteId);
-        const enderecoEntrega = clientesEnderecos.get(clienteId);
+        if (!pedidosAtivos.get(clienteId)?.length) return sendWithTyping(chat, 'Seu pedido está vazio.');
+        if (!clientesNomes.has(clienteId)) return sendWithTyping(chat, 'Envie seu nome para confirmar o pedido.');
+        if (!clientesEnderecos.has(clienteId)) return sendWithTyping(chat, 'Envie o endereço de entrega.');
 
-        if (!pedidoConfirmado || pedidoConfirmado.length === 0) return sendWithTyping(chat, 'Seu pedido está vazio.');
-        if (!nomeCliente) return sendWithTyping(chat, 'Envie seu nome para confirmar o pedido.');
-        if (!enderecoEntrega) return sendWithTyping(chat, 'Envie o endereço de entrega para finalizar o pedido.');
-
-        await sendWithTyping(chat, 'Por favor, digite sua forma de pagamento:\n1. Pix\n2. Cartão (débito/crédito)\n3. Dinheiro (caso precisar troco enviar troco para quantos reais)');
+        // Solicita o método de pagamento
+        await sendWithTyping(chat, 'Forma de pagamento:\n1. Pix\n2. Cartão\n3. Dinheiro');
         clientesEstado.set(clienteId, 'aguardando_pagamento');
         return;
     }
 
-    // Processa a resposta para o método de pagamento
+    // Verifica e processa a resposta para o método de pagamento
     if (clientesEstado.get(clienteId) === 'aguardando_pagamento') {
-        let metodoPagamento;
-        
-        if (messageText === '1') {
-            metodoPagamento = 'Pix';
-        } else if (messageText === '2') {
-            metodoPagamento = 'Cartão (débito/crédito)';
-        } else if (messageText === '3') {
-            metodoPagamento = 'Dinheiro';
-        } else {
-            await sendWithTyping(chat, 'Opção inválida. Por favor, digite 1 para Pix, 2 para Cartão ou 3 para Dinheiro.');
-            return;
+        const pagamentoOpcoes = { '1': 'Pix', '2': 'Cartão', '3': 'Dinheiro' };
+        const metodoPagamento = pagamentoOpcoes[messageText];
+
+        if (!metodoPagamento) {
+            return await sendWithTyping(chat, 'Opção inválida. Digite 1, 2 ou 3 para selecionar o pagamento.');
         }
 
         clientesMetodosPagamento.set(clienteId, metodoPagamento);
-
-        // Pergunta sobre troco caso pagamento seja em dinheiro
         if (metodoPagamento === 'Dinheiro') {
-            await sendWithTyping(chat, 'Você precisa de troco? Responda com "Sim" ou "Não" e, caso precise, informe o valor necessário para o troco.');
+            await sendWithTyping(chat, 'Precisa de troco? Responda com "Sim" ou "Não" e, se sim, informe o valor.');
             clientesEstado.set(clienteId, 'aguardando_troco');
         } else {
             clientesEstado.delete(clienteId);
@@ -208,20 +197,16 @@ async function handleClientMessage(msg) {
         return;
     }
 
-    // Processa a resposta sobre a necessidade de troco
+    // Processa a resposta sobre troco, se necessário
     if (clientesEstado.get(clienteId) === 'aguardando_troco') {
         const resposta = normalizarTexto(messageText);
-        const valorTroco = parseFloat(resposta.replace(/[^0-9,.]/g, '').replace(',', '.'));
-
-        // Verifica se a resposta é "não", "sim" ou um valor numérico para o troco
         if (resposta.includes('nao')) {
             clientesTroco.set(clienteId, 'Não precisa de troco');
-        } else if (resposta.includes('sim') || !isNaN(valorTroco)) {
-            const valorFinalTroco = isNaN(valorTroco) ? 'Sim' : `Troco para R$ ${valorTroco.toFixed(2)}`;
-            clientesTroco.set(clienteId, valorFinalTroco);
         } else {
-            await sendWithTyping(chat, 'Por favor, informe "Sim", "Não" ou o valor desejado para o troco.');
-            return;
+            const valorTroco = parseFloat(messageText.replace(/[^0-9,.]/g, '').replace(',', '.'));
+            if (isNaN(valorTroco)) return await sendWithTyping(chat, 'Por favor, informe um valor numérico para o troco.');
+
+            clientesTroco.set(clienteId, `Troco para R$ ${valorTroco.toFixed(2)}`);
         }
 
         clientesEstado.delete(clienteId);
@@ -229,9 +214,10 @@ async function handleClientMessage(msg) {
         return;
     }
 
+    // Salva o nome e endereço do cliente, se solicitado
     if (!clientesNomes.has(clienteId) && /^[a-záàâãéèêíïóôõöúçñ ]+$/i.test(messageText)) {
         clientesNomes.set(clienteId, messageText);
-        await sendWithTyping(chat, `Obrigado, ${messageText}! Agora, envie o endereço de entrega.`);
+        await sendWithTyping(chat, `Obrigado, ${messageText}! Envie o endereço de entrega.`);
         return;
     }
 
