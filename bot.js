@@ -14,7 +14,7 @@ const db = admin.database();
 
 // Carregar mensagens e menu do JSON
 const messages = JSON.parse(fs.readFileSync('messages.json', 'utf-8'));
-const menu = JSON.parse(fs.readFileSync('menu.json', 'utf-8')).menu;
+const { menu, bebidas } = JSON.parse(fs.readFileSync('menu.json', 'utf-8'));
 
 const app = express();
 const PORT = 3000;
@@ -40,12 +40,25 @@ async function sendWithTyping(chat, message, delay = 2000) {
     }, delay);
 }
 
-// Função para enviar o cardápio
+// Função para enviar o cardápio com categorias de Lanches e Bebidas
 async function sendMenu(chat) {
-    let menuMessage = '🍔 *Cardápio da Nossa Hamburgueria* 🍔\n\n📲 *Selecione o número do item que deseja pedir:*\n\n';
+    let menuMessage = '🍔 *Cardápio da Nossa Hamburgueria* 🍔\n\n';
+
+    // Seção de Lanches
+    menuMessage += '🍟 *Lanches:* 🍟\n\n';
     menu.forEach(item => {
-        menuMessage += `*${item.id}️⃣ ${item.name}* - R$ ${item.price.toFixed(2)}\n${item.description}\n\n`;
+        menuMessage += `*${item.id}* - ${item.name} - R$ ${item.price.toFixed(2)}\n${item.description}\n\n`;
     });
+
+    // Linha separadora
+    menuMessage += '━━━━━━━━━━━━━━━━\n\n';
+
+    // Seção de Bebidas
+    menuMessage += '🥤 *Bebidas:* 🥤\n\n';
+    bebidas.forEach(item => {
+        menuMessage += `*${item.id}* - ${item.name} - R$ ${item.price.toFixed(2)}\n${item.description}\n\n`;
+    });
+
     await sendWithTyping(chat, menuMessage);
 }
 
@@ -140,6 +153,7 @@ function normalizarTexto(texto) {
     return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
+// Função para lidar com mensagens do cliente
 async function handleClientMessage(msg) {
     const chat = await msg.getChat();
     const messageText = msg.body.trim();
@@ -160,10 +174,12 @@ async function handleClientMessage(msg) {
     }
 
     const itemId = parseInt(messageText);
-    const menuItem = menu.find(item => item.id === itemId);
+    let menuItem = menu.find(item => item.id === itemId) || bebidas.find(item => item.id === itemId);
 
     // Adiciona item ao pedido caso não esteja em outro estado
-    if (!clientesEstado.has(clienteId) && menuItem) return adicionarItemAoPedido(chat, clienteId, menuItem);
+    if (!clientesEstado.has(clienteId) && menuItem) {
+        return adicionarItemAoPedido(chat, clienteId, menuItem);
+    }
 
     // Inicia confirmação do pedido e solicita informações do cliente
     if (normalizarTexto(messageText) === 'confirmar') {
@@ -229,8 +245,6 @@ async function handleClientMessage(msg) {
 
     await sendWithTyping(chat, 'Comando não reconhecido. Envie "menu" para ver as opções.');
 }
-
-
 
 // Função auxiliar para confirmar o pedido
 async function confirmarPedido(chat, clienteId) {
