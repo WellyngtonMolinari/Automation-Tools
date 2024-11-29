@@ -82,7 +82,7 @@ async function adicionarItemAoPedido(chat, clienteId, menuItem) {
     const pedidoAtual = pedidosAtivos.get(clienteId) || [];
     pedidoAtual.push({ ...menuItem, quantity: 1 });
     pedidosAtivos.set(clienteId, pedidoAtual);
-    await sendWithTyping(chat, `Item *${menuItem.name}* adicionado ao pedido. Envie "Resumo" para ver o total.`);
+    await sendWithTyping(chat, `Adicionado *${menuItem.name}* ao pedido. Envie "Resumo" para ver o total, ou continue adicionando mais.`);
 }
 
 // Função para gerar um ID de pedido exclusivo
@@ -130,9 +130,9 @@ app.post('/update-status', async (req, res) => {
     }
 
     const mensagensStatus = {
-        'Preparando': `Seu pedido #${orderId} está sendo preparado!`,
-        'Concluído': `Seu pedido #${orderId} está pronto para entrega!`,
-        'Saiu para a Entrega': `Seu pedido #${orderId} saiu para entrega!`
+        'Preparando': `Seu pedido está no fogo! 🍔🔥 Já já estará pronto!`,
+        'Concluído': `Seu pedido está pronto! 🎒 Estamos separando para o entregador!`,
+        'Saiu para a Entrega': `Pedido saindo! 🏍️💨 O entregador está a caminho!`
     };
 
     try {
@@ -188,7 +188,7 @@ async function handleClientMessage(msg) {
         if (!clientesEnderecos.has(clienteId)) return sendWithTyping(chat, 'Envie o endereço de entrega.');
 
         // Solicita o método de pagamento
-        await sendWithTyping(chat, 'Forma de pagamento:\n1. Pix\n2. Cartão\n3. Dinheiro');
+        await sendWithTyping(chat, 'Forma de pagamento:\n1️⃣. Pix\n2️⃣. Cartão\n3️⃣. Dinheiro');
         clientesEstado.set(clienteId, 'aguardando_pagamento');
         return;
     }
@@ -233,7 +233,7 @@ async function handleClientMessage(msg) {
     // Salva o nome e endereço do cliente, se solicitado
     if (!clientesNomes.has(clienteId) && /^[a-záàâãéèêíïóôõöúçñ ]+$/i.test(messageText)) {
         clientesNomes.set(clienteId, messageText);
-        await sendWithTyping(chat, `Obrigado, ${messageText}! Envie o endereço de entrega.`);
+        await sendWithTyping(chat, `Obrigado, ${messageText}! Agora, envie o endereço de entrega.`);
         return;
     }
 
@@ -259,7 +259,7 @@ async function confirmarPedido(chat, clienteId) {
         pedidosAtivos.delete(clienteId);
         clientesMetodosPagamento.delete(clienteId);
         clientesTroco.delete(clienteId);
-        await sendWithTyping(chat, '✅ Pedido confirmado! Estamos preparando seu pedido.');
+        await sendWithTyping(chat, '✅ Pedido confirmado! Obrigado pela preferência! ⏰ Tempo estimado para entrega: 30-40 minutos.');
     } catch (error) {
         await sendWithTyping(chat, 'Erro ao confirmar seu pedido.');
     }
