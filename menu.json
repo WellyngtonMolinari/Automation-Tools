@@ -118,91 +118,91 @@
             "id": 20,
             "name": "🍴⭐ Ki-Lanche",
             "price": 33.00,
-            "description": " "
+            "description": "2 Hamburgueres, ovo, presunto, queijo mussarela, tomate e maionese."
         },
         {
             "id": 21,
             "name": "🐔 Carijó",
             "price": 30.00,
-            "description": " "
+            "description": "Frango desfiado, queijo mussarela, milho verde, tomate e maionese."
         },
         {
             "id": 22,
             "name": "🏅 Especial Socram",
             "price": 31.00,
-            "description": " "
+            "description": "Hambúrguer, bacon, presunto, queijo mussarela, milho verde, tomate e maionese."
         },
         {
             "id": 23,
             "name": "🐔✨ Carijó Especial",
             "price": 32.00,
-            "description": " "
+            "description": "Frango desfiado, bacon, ovo, queijo mussarela, milho verde, tomate e maionese."
         },
         {
             "id": 24,
             "name": "🥩 Churrasco de Vaca",
             "price": 36.00,
-            "description": "Pão Francês, "
+            "description": "Pão Francês, carne de vaca, queijo mussarela, tomate e maionese."
         },
         {
             "id": 25,
             "name": "🐷 Churrasco de Porco",
             "price": 36.00,
-            "description": "Pão Francês,  "
+            "description": "Pão Francês, carne de porco, quejo mussarela, tomate e maionese."
         },
         {
             "id": 26,
             "name": "🐔 Churrasco de Frango",
             "price": 35.00,
-            "description": "Pão Francês,  "
+            "description": "Pão Francês, filé de frango, queijo mussarela, tomate e maionese."
         },
         {
             "id": 27,
             "name": "🥩✨ Churrasco Especial de Vaca",
             "price": 39.00,
-            "description": "Pão Francês,  "
+            "description": "Pão Francês, carne de vaca, bacon, ovo, queijo mussarela, tomate e maionese."
         },
         {
             "id": 28,
             "name": "🐷✨ Churrasco Especial de Porco",
             "price": 39.00,
-            "description": "Pão Francês,  "
+            "description": "Pão Francês, carne de porco, bacon, ovo, queijo mussarela, tomate e maionese."
         },
         {
             "id": 29,
             "name": "🐔✨ Churrasco Especial de Frango",
             "price": 38.00,
-            "description": "Pão Francês,  "
+            "description": "Pão Francês, filé de frango, bacon, ovo, queijo mussarela, tomate e maionese."
         },
         {
             "id": 30,
             "name": "🐔🧀 X-Frango",
             "price": 34.00,
-            "description": " "
+            "description": "Filé de frango, milho verde, queijo mussarela, tomate e maionese."
         },
         {
             "id": 31,
             "name": "🐔✨🧀 X-Frango Especial",
             "price": 37.00,
-            "description": " "
+            "description": "Filé de frango, milho verde, queijo mussarela, bacon, ovo, tomate e maionese."
         },
         {
             "id": 32,
             "name": "🍔🌟 X-Tudo",
             "price": 38.00,
-            "description": " "
+            "description": "Hambúrguer, Frango desfiado, milho verde, mussarela, bacon, ovo, presunto, alface, tomate e maionese."
         },
         {
             "id": 33,
             "name": "🥩🧅 Churrasco Acebolado",
             "price": 39.00,
-            "description": " "
+            "description": "Carne de vaca, queijo mussarela, tomate, cebola e maionese."
         },
         {
             "id": 34,
             "name": "🌱🍔 Vegetariano",
             "price": 26.00,
-            "description": " "
+            "description": "Queijo mussarela, batata palha, milho verde, requeijão, alface, tomate e maionese."
         }
     ],
     "porcoes": [
