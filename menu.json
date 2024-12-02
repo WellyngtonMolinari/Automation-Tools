@@ -4,205 +4,205 @@
             "id": 1,
             "name": "🍔 Hamburguer",
             "price": 21.00,
-            "description": "Clássico hambúrguer, com tomate fresco e maionese cremosa."
+            "description": "Hambúrguer, tomate fresco e maionese caseira."
         },
         {
             "id": 2,
             "name": "🧀 X-Burguer",
             "price": 24.00,
-            "description": "Hambúrguer clássico com queijo derretido, tomate fresco e maionese caseira."
+            "description": "Hambúrguer, queijo mussarela, tomate fresco e maionese caseira."
         },
         {
             "id": 3,
             "name": "🥗 X-Salada",
             "price": 25.00,
-            "description": "Hambúrguer com queijo, alface crocante, tomate fresco e maionese especial."
+            "description": "Hambúrguer, queijo mussarela, alface crocante, tomate fresco e maionese caseira."
         },
         {
             "id": 4,
             "name": "⭐ Especial",
             "price": 26.00,
-            "description": "Hambúrguer artesanal com presunto defumado, queijo derretido e maionese cremosa."
+            "description": "Hambúrguer, queijo mussarela, presunto, tomate e maionese caseira."
         },
         {
             "id": 5,
             "name": "🥚 X-Egg",
             "price": 26.00,
-            "description": "Hambúrguer suculento com queijo derretido, ovo grelhado e maionese especial."
+            "description": "Hambúrguer, queijo mussarela, ovo grelhado, tomate e maionese caseira."
         },
         {
             "id": 6,
             "name": "🥓 X-Bacon",
             "price": 27.00,
-            "description": "Hambúrguer artesanal com queijo derretido, bacon crocante e maionese."
+            "description": "Hambúrguer, queijo mussarela, bacon crocante, tomate e maionese."
         },
         {
             "id": 7,
             "name": "🥓🥚 X-Bacon Egg",
             "price": 29.00,
-            "description": "Combinação incrível de hambúrguer com queijo, bacon crocante, ovo grelhado e maionese."
+            "description": "Hambúrguer, queijo mussarela, bacon crocante, ovo grelhado, tomate e maionese."
         },
         {
             "id": 8,
-            "name": "🌭 X-Calabresa",
+            "name": "🛢️🧀 X-Calabresa",
             "price": 27.00,
-            "description": "Hambúrguer com calabresa grelhada, queijo derretido e maionese especial."
+            "description": "Hambúrguer, calabresa grelhada, queijo mussarela, tomate e maionese especial."
         },
         {
             "id": 9,
             "name": "🥪 Misto Quente",
             "price": 20.00,
-            "description": "Pão prensado com presunto defumado e queijo derretido, simples e delicioso."
+            "description": "Pão francês, queijo mussarela e presunto."
         },
         {
             "id": 10,
-            "name": "🇺🇸 Americano",
+            "name": "🗽 Americano",
             "price": 26.00,
-            "description": "Sanduíche tradicional com presunto, queijo, alface crocante e tomate fresco."
+            "description": "Hambúrguer, presunto, queijo mussarela, ovo frito, alface crocante, tomate e maionese."
         },
         {
             "id": 11,
-            "name": "🐟 Quaresma",
+            "name": "Quaresma",
             "price": 26.00,
-            "description": "Opção leve e saborosa, ideal para períodos de Quaresma."
+            "description": "Pão de hambúrguer, queijo mussarela, ovo frito, milho verde, alface, tomate e maionese"
         },
         {
             "id": 12,
             "name": "🔥 Prensado",
             "price": 26.00,
-            "description": "Sanduíche prensado com hambúrguer artesanal, queijo derretido e maionese especial."
+            "description": "Pão, queijo mussarela, presunto, tomate e maionese."
         },
         {
             "id": 13,
             "name": "🥗🥚 X-Salada Egg",
             "price": 27.00,
-            "description": "Hambúrguer suculento com queijo, alface crocante, tomate e ovo grelhado."
+            "description": "Hambúrguer, queijo mussarela, ovo, alface crocante, tomate e maionese."
         },
         {
             "id": 14,
             "name": "🥗🥓 X-Salada Bacon",
             "price": 30.00,
-            "description": "Sanduíche completo com hambúrguer, queijo, bacon crocante, alface e tomate."
+            "description": "Hambúrguer, queijo mussarela, bacon crocante, alface, tomate e maionese."
         },
         {
             "id": 15,
             "name": "🥗🥓🥚 X-Salada Bacon Egg",
             "price": 31.00,
-            "description": "A combinação perfeita de hambúrguer, queijo, bacon, ovo grelhado, alface e tomate fresco."
+            "description": "Hambúrguer, queijo mussarela, bacon crocante, ovo, alface, tomate e maionese."
         },
         {
             "id": 16,
             "name": "🔥 Prensadão",
             "price": 26.00,
-            "description": "Hambúrguer prensado com recheio extra e sabor irresistível."
+            "description": "Hambúrguer, presunto, queijo mussarela, tomate e maionese."
         },
         {
             "id": 17,
             "name": "🌭🥗 X-Salada Calabresa",
             "price": 29.00,
-            "description": "Hambúrguer artesanal com queijo, alface crocante, tomate fresco e calabresa."
+            "description": "Hambúrguer, queijo mussarela, calabresa, alface crocante, tomate e maionese."
         },
         {
             "id": 18,
             "name": "🍔🤩 Baita Burguer",
             "price": 28.00,
-            "description": "Hambúrguer grande e suculento para os amantes de sabores intensos."
+            "description": "Hambúrguer, presunto, queijo mussarela, ovo, tomate e maionese."
         },
         {
             "id": 19,
             "name": "🍔🥓 Baita Bacon",
             "price": 30.00,
-            "description": "Hambúrguer robusto com bacon crocante e queijo derretido."
+            "description": "Hambúrguer, presunto, queijo mussarela, bacon, ovo, tomate e maionese."
         },
         {
             "id": 20,
             "name": "🍴⭐ Ki-Lanche",
             "price": 33.00,
-            "description": "O especial da casa, feito para impressionar!"
+            "description": " "
         },
         {
             "id": 21,
             "name": "🐔 Carijó",
             "price": 30.00,
-            "description": "Hambúrguer de frango suculento com temperos especiais e um toque de maionese."
+            "description": " "
         },
         {
             "id": 22,
             "name": "🏅 Especial Socram",
             "price": 31.00,
-            "description": "Hambúrguer exclusivo com um blend de sabores únicos para surpreender seu paladar."
+            "description": " "
         },
         {
             "id": 23,
             "name": "🐔✨ Carijó Especial",
             "price": 32.00,
-            "description": "A versão premium do hambúrguer de frango Carijó, com molho especial e queijo derretido."
+            "description": " "
         },
         {
             "id": 24,
             "name": "🥩 Churrasco de Vaca",
             "price": 36.00,
-            "description": "Churrasco tradicional feito com carne bovina macia e temperos saborosos."
+            "description": "Pão Francês, "
         },
         {
             "id": 25,
             "name": "🐷 Churrasco de Porco",
             "price": 36.00,
-            "description": "Churrasco de carne suína com aquele sabor defumado irresistível."
+            "description": "Pão Francês,  "
         },
         {
             "id": 26,
             "name": "🐔 Churrasco de Frango",
             "price": 35.00,
-            "description": "Churrasco de frango bem temperado e grelhado na perfeição."
+            "description": "Pão Francês,  "
         },
         {
             "id": 27,
             "name": "🥩✨ Churrasco Especial de Vaca",
             "price": 39.00,
-            "description": "Uma versão especial do churrasco de carne bovina com temperos exclusivos."
+            "description": "Pão Francês,  "
         },
         {
             "id": 28,
             "name": "🐷✨ Churrasco Especial de Porco",
             "price": 39.00,
-            "description": "Churrasco de porco com temperos únicos que realçam o sabor."
+            "description": "Pão Francês,  "
         },
         {
             "id": 29,
             "name": "🐔✨ Churrasco Especial de Frango",
             "price": 38.00,
-            "description": "Frango grelhado com um toque especial de temperos exclusivos."
+            "description": "Pão Francês,  "
         },
         {
             "id": 30,
             "name": "🐔🧀 X-Frango",
             "price": 34.00,
-            "description": "Hambúrguer com carne de frango suculenta, queijo derretido e maionese cremosa."
+            "description": " "
         },
         {
             "id": 31,
             "name": "🐔✨🧀 X-Frango Especial",
             "price": 37.00,
-            "description": "Hambúrguer de frango especial com molho exclusivo e queijo derretido."
+            "description": " "
         },
         {
             "id": 32,
             "name": "🍔🌟 X-Tudo",
             "price": 38.00,
-            "description": "O hambúrguer completo, com todos os ingredientes disponíveis para satisfazer qualquer fome."
+            "description": " "
         },
         {
             "id": 33,
             "name": "🥩🧅 Churrasco Acebolado",
             "price": 39.00,
-            "description": "Carne bovina grelhada e coberta com cebolas caramelizadas, um toque irresistível."
+            "description": " "
         },
         {
             "id": 34,
             "name": "🌱🍔 Vegetariano",
             "price": 26.00,
-            "description": "Hambúrguer vegetariano com queijo derretido, alface, tomate e um sabor incrível."
+            "description": " "
         }
     ],
     "porcoes": [
@@ -216,7 +216,7 @@
             "id": 102,
             "name": "Calabresa",
             "price": 26.00,
-            "description": "Porção de calabresa fatiada frita com cebola ."
+            "description": "Porção de calabresa fatiada frita, cebola ."
         }
     ],
     "bebidas": [
