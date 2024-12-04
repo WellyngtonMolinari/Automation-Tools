@@ -25,6 +25,7 @@ const clientesRecebidos = new Set();
 const pedidosAtivos = new Map();
 const clientesNomes = new Map();
 const clientesEnderecos = new Map();
+const clientesUltimaMensagem = new Map();
 
 const client = new Client({
     authStrategy: new LocalAuth(),
@@ -221,12 +222,31 @@ async function handleClientMessage(msg) {
     if (clientesEstado.get(clienteId) === 'aguardando_comprovante') {
         if (msg.hasMedia) {
             const media = await msg.downloadMedia();
-            // Aqui você pode salvar o comprovante ou processar como necessário
-            await sendWithTyping(chat, 'Comprovante recebido! Seu pedido será confirmado em breve.');
-            clientesEstado.delete(clienteId);
-            await confirmarPedido(chat, clienteId);
+            // Salva a mensagem para ser conferida e reagida
+            clientesUltimaMensagem.set(clienteId, msg);
+
+            await sendWithTyping(chat, 'Comprovante recebido! Aguardando nossa confirmação para finalizar o pedido.');
+            clientesEstado.set(clienteId, 'aguardando_confirmacao_pix');
         } else {
             await sendWithTyping(chat, 'Por favor, envie uma imagem do comprovante de pagamento.');
+        }
+        return;
+    }
+
+    // Verifica confirmação manual para Pix
+    if (clientesEstado.get(clienteId) === 'aguardando_confirmacao_pix') {
+        const ultimaMensagem = clientesUltimaMensagem.get(clienteId);
+
+        if (ultimaMensagem && ultimaMensagem.id.id === msg.id.id) {
+            if (msg.hasReaction) {
+                // Se a mensagem recebeu uma reação, confirma o pedido
+                await sendWithTyping(chat, 'Pagamento confirmado! Seu pedido será finalizado.');
+                clientesEstado.delete(clienteId);
+                clientesUltimaMensagem.delete(clienteId);
+                await confirmarPedido(chat, clienteId);
+            } else {
+                await sendWithTyping(chat, 'Reaja à mensagem com um 👍 ou ✅ para confirmar o pagamento.');
+            }
         }
         return;
     }
@@ -261,7 +281,7 @@ async function handleClientMessage(msg) {
         return;
     }
 
-    await sendWithTyping(chat, 'Não entendi. Envie "cardapio" para ver as opções.');
+    await sendWithTyping(chat, 'Comando não reconhecido. Envie "menu" para ver as opções.');
 }
 
 // Função auxiliar para confirmar o pedido
@@ -286,4 +306,43 @@ async function confirmarPedido(chat, clienteId) {
 app.listen(PORT, () => console.log(`Servidor rodando na porta ${PORT}`));
 client.on('ready', () => console.log('Bot is ready'));
 client.on('message', handleClientMessage);
+client.on('message_reaction', async (reaction) => {
+    try {
+        // Tenta buscar a mensagem associada à reação
+        const msg = await client.getMessageById(reaction.msgId._serialized);
+
+        if (!msg) {
+            console.error('Mensagem associada à reação não foi encontrada:', reaction.msgId._serialized);
+            return;
+        }
+
+        console.log('Mensagem associada à reação encontrada:', msg.body);
+
+        const clienteId = msg.from;
+        // console.log(`Reação foi de: ${clienteId}`);
+
+        // Verifica o estado do cliente
+        if (clientesEstado.get(clienteId) === 'aguardando_confirmacao_pix') {
+            const chat = await msg.getChat();
+
+            // Processa apenas reações válidas
+            if (['👍', '✅'].includes(reaction.reaction)) {
+                await sendWithTyping(chat, 'Certinho! Obrigado!');
+
+                // Atualiza o estado do cliente
+                clientesEstado.delete(clienteId);
+                clientesUltimaMensagem.delete(clienteId);
+
+                // Finaliza o pedido
+                await confirmarPedido(chat, clienteId);
+                // console.log(`Pedido confirmado para o cliente: ${clienteId}`);
+            } else {
+                await sendWithTyping(chat, 'Por favor, use uma reação válida como 👍 ou ✅ para confirmar o pagamento.');
+            }
+        }
+    } catch (error) {
+        console.error('Erro ao processar reação:', error);
+    }
+});
+
 client.initialize();
