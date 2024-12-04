@@ -130,9 +130,10 @@ app.post('/update-status', async (req, res) => {
     }
 
     const mensagensStatus = {
-        'Preparando': `Seu pedido está no fogo! 🍔🔥 Já já estará pronto!`,
+        'Preparando': `Seu pedido está na chapa! 🍔🔥 Logo ficará pronto!`,
         'Concluído': `Seu pedido está pronto! 🎒 Estamos separando para o entregador!`,
-        'Saiu para a Entrega': `Pedido saindo! 🏍️💨 O entregador está a caminho!`
+        'Saiu para a Entrega': `Pedido saindo! 🏍️💨 O entregador está a caminho!`,
+        'Entregue': `Pedido entregue! 🎉 Obrigado pela preferência! Que tal nos seguir nas redes e avaliar nosso atendimento? Clique no link:`
     };
 
     try {
@@ -206,9 +207,26 @@ async function handleClientMessage(msg) {
         if (metodoPagamento === 'Dinheiro') {
             await sendWithTyping(chat, 'Precisa de troco? Informe o quanto precisar');
             clientesEstado.set(clienteId, 'aguardando_troco');
+        } else if (metodoPagamento === 'Pix') {
+            await sendWithTyping(chat, 'Por favor, envie o comprovante de pagamento para finalizar o pedido.');
+            clientesEstado.set(clienteId, 'aguardando_comprovante');
         } else {
             clientesEstado.delete(clienteId);
             await confirmarPedido(chat, clienteId);
+        }
+        return;
+    }
+
+    // Aguarda o comprovante para Pix
+    if (clientesEstado.get(clienteId) === 'aguardando_comprovante') {
+        if (msg.hasMedia) {
+            const media = await msg.downloadMedia();
+            // Aqui você pode salvar o comprovante ou processar como necessário
+            await sendWithTyping(chat, 'Comprovante recebido! Seu pedido será confirmado em breve.');
+            clientesEstado.delete(clienteId);
+            await confirmarPedido(chat, clienteId);
+        } else {
+            await sendWithTyping(chat, 'Por favor, envie uma imagem do comprovante de pagamento.');
         }
         return;
     }
@@ -243,7 +261,7 @@ async function handleClientMessage(msg) {
         return;
     }
 
-    await sendWithTyping(chat, 'Comando não reconhecido. Envie "menu" para ver as opções.');
+    await sendWithTyping(chat, 'Não entendi. Envie "cardapio" para ver as opções.');
 }
 
 // Função auxiliar para confirmar o pedido
@@ -259,7 +277,7 @@ async function confirmarPedido(chat, clienteId) {
         pedidosAtivos.delete(clienteId);
         clientesMetodosPagamento.delete(clienteId);
         clientesTroco.delete(clienteId);
-        await sendWithTyping(chat, '✅ Pedido confirmado! Obrigado pela preferência! ⏰ Tempo estimado para entrega: 30-40 minutos.');
+        await sendWithTyping(chat, '✅ Pedido confirmado! ⏰ Tempo estimado para entrega: 30-40 minutos.');
     } catch (error) {
         await sendWithTyping(chat, 'Erro ao confirmar seu pedido.');
     }
