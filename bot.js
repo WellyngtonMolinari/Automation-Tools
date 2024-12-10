@@ -205,15 +205,20 @@ async function handleClientMessage(msg) {
         }
 
         clientesMetodosPagamento.set(clienteId, metodoPagamento);
+        const pedidoAtual = pedidosAtivos.get(clienteId);
+        const valorTotal = pedidoAtual.reduce((total, item) => total + item.preco * item.quantidade, 0).toFixed(2);
+
         if (metodoPagamento === 'Dinheiro') {
             await sendWithTyping(chat, 'Precisa de troco? Informe o quanto precisar');
             clientesEstado.set(clienteId, 'aguardando_troco');
         } else if (metodoPagamento === 'Pix') {
             const chavePix = 'sua.chave.pix@exemplo.com'; // Substitua pela sua chave Pix
-            const pedidoAtual = pedidosAtivos.get(clienteId);
-            const valorTotal = pedidoAtual.reduce((total, item) => total + item.preco * item.quantidade, 0).toFixed(2);
             await sendWithTyping(chat, `Por favor, copie e cole a chave Pix abaixo para realizar o pagamento:\n\n${chavePix}\n\nValor total: R$ ${valorTotal}\n\nApós realizar o pagamento, envie o comprovante para finalizar o pedido.`);
             clientesEstado.set(clienteId, 'aguardando_comprovante');
+        } else if (metodoPagamento === 'Cartão') {
+            await sendWithTyping(chat, `O entregador vai levar a maquininha. Prepare o cartão. O valor total ficou em R$ ${valorTotal}.`);
+            clientesEstado.delete(clienteId);
+            await confirmarPedido(chat, clienteId);
         } else {
             clientesEstado.delete(clienteId);
             await confirmarPedido(chat, clienteId);
