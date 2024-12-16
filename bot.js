@@ -16,6 +16,14 @@ const db = admin.database();
 const messages = JSON.parse(fs.readFileSync('messages.json', 'utf-8'));
 const { menu, bebidas } = JSON.parse(fs.readFileSync('menu.json', 'utf-8'));
 
+const qrcode = require('qrcode-terminal');
+
+// Exibir o QR Code no console
+client.on('qr', (qr) => {
+    console.log('QR Code recebido! Escaneie com o WhatsApp:');
+    qrcode.generate(qr, { small: true }); // Renderiza o QR Code no console
+});
+
 const app = express();
 const PORT = 3000;
 app.use(cors());
