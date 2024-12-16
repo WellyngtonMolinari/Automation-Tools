@@ -29,7 +29,9 @@ const clientesUltimaMensagem = new Map();
 
 const client = new Client({
     authStrategy: new LocalAuth(),
-    puppeteer: { headless: false }
+    puppeteer: {
+        args: ['--no-sandbox', '--disable-setuid-sandbox']
+    }
 });
 
 // Funções auxiliares
