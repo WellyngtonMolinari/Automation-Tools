@@ -1,4 +1,11 @@
 {
+  "name": "whatsapp-bot",
+  "version": "1.0.0",
+  "description": "Meu bot para WhatsApp",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  },
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^4.21.1",
