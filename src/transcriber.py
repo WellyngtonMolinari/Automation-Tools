@@ -56,3 +56,48 @@ def transcribe_audio_with_progress(model, audio_path: str, progress_callback=Non
     result["segments"] = segments
     return result
 
+def split_long_segments(segments, max_duration=4.0):
+    """
+    Split long segments into shorter ones with max duration.
+
+    Args:
+        segments (list): Original list of segments with 'start', 'end', 'text'.
+        max_duration (float): Maximum duration (in seconds) of each subtitle segment.
+
+    Returns:
+        list: A new list of segments, each not exceeding max_duration.
+    """
+    new_segments = []
+
+    for seg in segments:
+        start = seg['start']
+        end = seg['end']
+        text = seg['text'].strip()
+
+        duration = end - start
+        if duration <= max_duration:
+            new_segments.append(seg)
+            continue
+
+        # If longer than max_duration, split it
+        words = text.split()
+        total_words = len(words)
+        chunks = int(duration // max_duration) + 1
+        words_per_chunk = max(1, total_words // chunks)
+
+        for i in range(chunks):
+            chunk_words = words[i * words_per_chunk:(i + 1) * words_per_chunk]
+            if not chunk_words:
+                continue
+
+            chunk_text = " ".join(chunk_words)
+            chunk_start = start + i * max_duration
+            chunk_end = min(chunk_start + max_duration, end)
+
+            new_segments.append({
+                "start": round(chunk_start, 3),
+                "end": round(chunk_end, 3),
+                "text": chunk_text
+            })
+
+    return new_segments
