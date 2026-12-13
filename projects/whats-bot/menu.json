@@ -1,0 +1,260 @@
+{
+    "menu": [
+        {
+            "id": 1,
+            "name": "🍔 Hamburguer",
+            "price": 21.00,
+            "description": "Hambúrguer, tomate fresco e maionese caseira."
+        },
+        {
+            "id": 2,
+            "name": "🧀 X-Burguer",
+            "price": 24.00,
+            "description": "Hambúrguer, queijo mussarela, tomate fresco e maionese caseira."
+        },
+        {
+            "id": 3,
+            "name": "🥗 X-Salada",
+            "price": 25.00,
+            "description": "Hambúrguer, queijo mussarela, alface crocante, tomate fresco e maionese caseira."
+        },
+        {
+            "id": 4,
+            "name": "⭐ Especial",
+            "price": 26.00,
+            "description": "Hambúrguer, queijo mussarela, presunto, tomate e maionese caseira."
+        },
+        {
+            "id": 5,
+            "name": "🥚 X-Egg",
+            "price": 26.00,
+            "description": "Hambúrguer, queijo mussarela, ovo grelhado, tomate e maionese caseira."
+        },
+        {
+            "id": 6,
+            "name": "🥓 X-Bacon",
+            "price": 27.00,
+            "description": "Hambúrguer, queijo mussarela, bacon crocante, tomate e maionese."
+        },
+        {
+            "id": 7,
+            "name": "🥓🥚 X-Bacon Egg",
+            "price": 29.00,
+            "description": "Hambúrguer, queijo mussarela, bacon crocante, ovo grelhado, tomate e maionese."
+        },
+        {
+            "id": 8,
+            "name": "🛢️🧀 X-Calabresa",
+            "price": 27.00,
+            "description": "Hambúrguer, calabresa grelhada, queijo mussarela, tomate e maionese especial."
+        },
+        {
+            "id": 9,
+            "name": "🥪 Misto Quente",
+            "price": 20.00,
+            "description": "Pão francês, queijo mussarela e presunto."
+        },
+        {
+            "id": 10,
+            "name": "🗽 Americano",
+            "price": 26.00,
+            "description": "Hambúrguer, presunto, queijo mussarela, ovo frito, alface crocante, tomate e maionese."
+        },
+        {
+            "id": 11,
+            "name": "Quaresma",
+            "price": 26.00,
+            "description": "Pão de hambúrguer, queijo mussarela, ovo frito, milho verde, alface, tomate e maionese"
+        },
+        {
+            "id": 12,
+            "name": "🔥 Prensado",
+            "price": 26.00,
+            "description": "Pão, queijo mussarela, presunto, tomate e maionese."
+        },
+        {
+            "id": 13,
+            "name": "🥗🥚 X-Salada Egg",
+            "price": 27.00,
+            "description": "Hambúrguer, queijo mussarela, ovo, alface crocante, tomate e maionese."
+        },
+        {
+            "id": 14,
+            "name": "🥗🥓 X-Salada Bacon",
+            "price": 30.00,
+            "description": "Hambúrguer, queijo mussarela, bacon crocante, alface, tomate e maionese."
+        },
+        {
+            "id": 15,
+            "name": "🥗🥓🥚 X-Salada Bacon Egg",
+            "price": 31.00,
+            "description": "Hambúrguer, queijo mussarela, bacon crocante, ovo, alface, tomate e maionese."
+        },
+        {
+            "id": 16,
+            "name": "🔥 Prensadão",
+            "price": 26.00,
+            "description": "Hambúrguer, presunto, queijo mussarela, tomate e maionese."
+        },
+        {
+            "id": 17,
+            "name": "🌭🥗 X-Salada Calabresa",
+            "price": 29.00,
+            "description": "Hambúrguer, queijo mussarela, calabresa, alface crocante, tomate e maionese."
+        },
+        {
+            "id": 18,
+            "name": "🍔🤩 Baita Burguer",
+            "price": 28.00,
+            "description": "Hambúrguer, presunto, queijo mussarela, ovo, tomate e maionese."
+        },
+        {
+            "id": 19,
+            "name": "🍔🥓 Baita Bacon",
+            "price": 30.00,
+            "description": "Hambúrguer, presunto, queijo mussarela, bacon, ovo, tomate e maionese."
+        },
+        {
+            "id": 20,
+            "name": "🍴⭐ Ki-Lanche",
+            "price": 33.00,
+            "description": "2 Hamburgueres, ovo, presunto, queijo mussarela, tomate e maionese."
+        },
+        {
+            "id": 21,
+            "name": "🐔 Carijó",
+            "price": 30.00,
+            "description": "Frango desfiado, queijo mussarela, milho verde, tomate e maionese."
+        },
+        {
+            "id": 22,
+            "name": "🏅 Especial Socram",
+            "price": 31.00,
+            "description": "Hambúrguer, bacon, presunto, queijo mussarela, milho verde, tomate e maionese."
+        },
+        {
+            "id": 23,
+            "name": "🐔✨ Carijó Especial",
+            "price": 32.00,
+            "description": "Frango desfiado, bacon, ovo, queijo mussarela, milho verde, tomate e maionese."
+        },
+        {
+            "id": 24,
+            "name": "🥩 Churrasco de Vaca",
+            "price": 36.00,
+            "description": "Pão Francês, carne de vaca, queijo mussarela, tomate e maionese."
+        },
+        {
+            "id": 25,
+            "name": "🐷 Churrasco de Porco",
+            "price": 36.00,
+            "description": "Pão Francês, carne de porco, quejo mussarela, tomate e maionese."
+        },
+        {
+            "id": 26,
+            "name": "🐔 Churrasco de Frango",
+            "price": 35.00,
+            "description": "Pão Francês, filé de frango, queijo mussarela, tomate e maionese."
+        },
+        {
+            "id": 27,
+            "name": "🥩✨ Churrasco Especial de Vaca",
+            "price": 39.00,
+            "description": "Pão Francês, carne de vaca, bacon, ovo, queijo mussarela, tomate e maionese."
+        },
+        {
+            "id": 28,
+            "name": "🐷✨ Churrasco Especial de Porco",
+            "price": 39.00,
+            "description": "Pão Francês, carne de porco, bacon, ovo, queijo mussarela, tomate e maionese."
+        },
+        {
+            "id": 29,
+            "name": "🐔✨ Churrasco Especial de Frango",
+            "price": 38.00,
+            "description": "Pão Francês, filé de frango, bacon, ovo, queijo mussarela, tomate e maionese."
+        },
+        {
+            "id": 30,
+            "name": "🐔🧀 X-Frango",
+            "price": 34.00,
+            "description": "Filé de frango, milho verde, queijo mussarela, tomate e maionese."
+        },
+        {
+            "id": 31,
+            "name": "🐔✨🧀 X-Frango Especial",
+            "price": 37.00,
+            "description": "Filé de frango, milho verde, queijo mussarela, bacon, ovo, tomate e maionese."
+        },
+        {
+            "id": 32,
+            "name": "🍔🌟 X-Tudo",
+            "price": 38.00,
+            "description": "Hambúrguer, Frango desfiado, milho verde, mussarela, bacon, ovo, presunto, alface, tomate e maionese."
+        },
+        {
+            "id": 33,
+            "name": "🥩🧅 Churrasco Acebolado",
+            "price": 39.00,
+            "description": "Carne de vaca, queijo mussarela, tomate, cebola e maionese."
+        },
+        {
+            "id": 34,
+            "name": "🌱🍔 Vegetariano",
+            "price": 26.00,
+            "description": "Queijo mussarela, batata palha, milho verde, requeijão, alface, tomate e maionese."
+        }
+    ],
+    "porcoes": [
+        {
+            "id": 101,
+            "name": "Batata Frita",
+            "price": 21.00,
+            "description": "Porção de batata frita crocante."
+        },
+        {
+            "id": 102,
+            "name": "Calabresa",
+            "price": 26.00,
+            "description": "Porção de calabresa fatiada frita, cebola ."
+        }
+    ],
+    "bebidas": [
+        {
+            "id": 201,
+            "name": "Coca-Cola 2L",
+            "price": 15.00,
+            "description": "Garrafa de 2 litros de Coca-Cola."
+        },
+        {
+            "id": 202,
+            "name": "Guaraná Antártica 2L",
+            "price": 14.00,
+            "description": "Garrafa de 2 litros de Guaraná Antártica."
+        },
+        {
+            "id": 203,
+            "name": "Sprite 2L",
+            "price": 14.00,
+            "description": "Garrafa de 2 litros de Sprite."
+        },
+        {
+            "id": 204,
+            "name": "Fanta 2L",
+            "price": 14.00,
+            "description": "Garrafa de 2 litros de Fanta."
+        },
+        {
+            "id": 205,
+            "name": "Kuat 2L",
+            "price": 10.00,
+            "description": "Garrafa de 2 litros de Kuat."
+        },
+        {
+            "id": 206,
+            "name": "Fanta 600ml",
+            "price": 8.00,
+            "description": "Garrafa de 600ml de Fanta."
+        }
+    ]
+}
