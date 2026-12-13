@@ -1,0 +1,15 @@
+{
+  "destination": "WellyngtonMolinari/Automation-Tools",
+  "visibility": "private",
+  "source_repositories": [
+    "audio_to_srt",
+    "GitHubLanguageTracker",
+    "marketplace-ads-tracker",
+    "agent-shopee",
+    "whats-bot",
+    "abrir_winbox",
+    "AnotadorPerguntas"
+  ],
+  "source_repositories_not_found_or_unavailable": [],
+  "history": "git subtree import without --squash"
+}
