@@ -132,3 +132,9 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Never commit local WhatsApp browser sessions or Firebase admin credentials
+.wwebjs_auth/
+wwebjs_auth/
+*-adminsdk*.json
+firebase-adminsdk.json
