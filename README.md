@@ -17,9 +17,9 @@ Este repositório reúne **7 projetos**, preservados em pastas individuais dentr
 ## Organização
 
 - Cada projeto permanece em sua própria pasta.
-- Os repositórios de origem foram mantidos como referência e arquivados após a migração e verificação.
+- Os repositórios de origem ainda permanecem separados e ativos; o arquivamento deles depende de uma operação administrativa que não está disponível nesta integração.
 - O histórico Git foi importado com `git subtree`.
-- Este repositório agrupador está privado; sua visibilidade pode ser revista separadamente antes de qualquer divulgação pública.
+- Este repositório agrupador está público.
 
 [Voltar ao perfil principal](https://github.com/WellyngtonMolinari)
 
