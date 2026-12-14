@@ -1,6 +1,6 @@
 # Automation Tools — Catálogo de Projetos
 
-Repositório privado de utilitários, automações, integrações e ferramentas de produtividade.
+Repositório público de utilitários, automações, integrações e ferramentas de produtividade.
 
 ## Catálogo
 
