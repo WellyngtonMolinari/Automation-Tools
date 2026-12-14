@@ -1,21 +1,32 @@
-# Automation-Tools - Project Catalog
+# Automation Tools — Catálogo de Projetos
 
-Project index for the Automation-Tools repository.
+Repositório privado de utilitários, automações, integrações e ferramentas de produtividade.
 
-## Projects
+## Catálogo
 
-| Project | Description |
-|---|---|
-| [AnotadorPerguntas](projects/AnotadorPerguntas/) | Project directory |
-| [GitHubLanguageTracker](projects/GitHubLanguageTracker/) | Project directory |
-| [abrir_winbox](projects/abrir_winbox/) | Project directory |
-| [agent-shopee](projects/agent-shopee/) | Project directory |
-| [audio_to_srt](projects/audio_to_srt/) | Project directory |
-| [marketplace-ads-tracker](projects/marketplace-ads-tracker/) | Project directory |
-| [whats-bot](projects/whats-bot/) | Project directory |
+| Projeto | Descrição baseada nos arquivos | Estágio / observações |
+|---|---|---|
+| **AnotadorPerguntas** | Aplicação web para grupos de estudo: login Google, cadastro de perguntas por categoria, comentários, edição e remoção pelo autor, com Firebase Authentication e Firestore. | **Protótipo funcional condicionado à configuração Firebase** e validação das regras de acesso. |
+| **GitHubLanguageTracker** | Aplicação Flask que consulta a API do GitHub, agrega linguagens dos repositórios e apresenta gráfico com Chart.js. | **Protótipo**; o código ainda precisa receber username/token por configuração segura e tratar erros/limites da API. |
+| **audio_to_srt** | Ferramenta Python modular para transcrever áudio e gerar legendas SRT; contém módulos de transcrição, gravação, interface gráfica e escrita do arquivo. | **Em desenvolvimento**; depende de Whisper, PyTorch e FFmpeg e precisa de teste ponta a ponta. |
+| **whats-bot** | Bot de WhatsApp com whatsapp-web.js, Express e Firebase Admin; inclui menu, controle de pedidos, resumo e confirmação. | **Protótipo integrado**; depende de sessão WhatsApp, credenciais Firebase e validação do fluxo completo. |
+| **marketplace-ads-tracker** | Aplicação frontend React/Vite com componentes de interface, gráficos e dependência Appwrite. | **Em desenvolvimento**; escopo e integração precisam ser validados antes de classificar como concluído. |
+| **abrir_winbox** | Utilitário Python/Windows para iniciar o WinBox com parâmetros de conexão fornecidos na execução. | **Ferramenta local / uso interno**; caminho do executável deve ser configurável e credenciais não devem ser registradas em código ou histórico. |
 
-## Notes
+## Tecnologias identificadas
 
-- Original project folders are preserved.
-- Migration manifests and Git history remain unchanged.
-- Consult each project directory for its own documentation.
+- **Python:** Flask, requests, Whisper, PyTorch, FFmpeg.
+- **JavaScript:** Node.js, Express, whatsapp-web.js, React, Vite.
+- **Serviços:** GitHub API, Firebase Authentication, Firestore, Firebase Admin, Appwrite.
+- **Interface e visualização:** HTML, CSS, Chart.js e componentes React.
+
+## Segurança e configuração
+
+- Nunca incluir tokens pessoais, arquivos de service account, senhas ou sessões em commits.
+- Usar variáveis de ambiente e arquivos locais ignorados pelo Git.
+- Validar regras do Firebase/Appwrite e permissões dos endpoints.
+- Ferramentas que interagem com contas ou serviços externos exigem credenciais próprias e configuração do ambiente.
+
+## Critério de classificação
+
+Os projetos são classificados como protótipos ou em desenvolvimento quando dependem de credenciais, serviços externos, configuração local ou testes de integração ainda não comprovados.
